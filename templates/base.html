@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% load static %}
+    <title>{% block title %}Twevo{% endblock %}</title>
+    <meta name="description" content="Your Thoughts. Your Voice. Your Space.">
+    <meta name="theme-color" content="#635BFF">
+    <meta property="og:title" content="Twevo">
+    <meta property="og:description" content="Your Thoughts. Your Voice. Your Space.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/twevo_icon.svg' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="{% static 'css/main.css' %}" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
+    <script>
+        (function () {
+            const saved = localStorage.getItem("twevo-theme");
+            const theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+            document.documentElement.setAttribute("data-theme", theme);
+            const themeColor = document.querySelector('meta[name="theme-color"]');
+            if (themeColor) themeColor.setAttribute("content", theme === "dark" ? "#0B1020" : "#635BFF");
+        })();
+    </script>
+</head>
+<body>
+    {% include "partials/navbar.html" %}
+    {% include "partials/messages.html" %}
+    <div class="app-shell">
+        <aside class="left-sidebar" aria-label="Primary navigation">
+            {% if request.user.is_authenticated %}
+                <a class="sidebar-brand" href="{% url 'tweets:feed' %}" aria-label="Twevo home">
+                    <img src="{% static 'images/twevo_logo.svg' %}" alt="Twevo">
+                </a>
+                <nav class="sidebar-nav">
+                    <a class="{% if request.resolver_match.url_name == 'feed' %}active{% endif %}" href="{% url 'tweets:feed' %}"><i class="bi bi-house-door-fill"></i><span>Home</span></a>
+                    <a href="{% url 'tweets:feed' %}?q="><i class="bi bi-search"></i><span>Search</span></a>
+                    <a class="{% if request.resolver_match.url_name == 'profile_detail' or request.resolver_match.url_name == 'profile' %}active{% endif %}" href="{% url 'accounts:profile' username=request.user.username %}"><i class="bi bi-person"></i><span>Profile</span></a>
+                </nav>
+                <a class="btn btn-accent sidebar-post" href="{% url 'tweets:tweet_create' %}">
+                    <i class="bi bi-plus-lg"></i><span>Post</span>
+                </a>
+                <button class="theme-toggle sidebar-theme" type="button" aria-label="Toggle dark mode">
+                    <i class="bi bi-moon-stars"></i><span>Theme</span>
+                </button>
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button class="sidebar-logout" type="submit"><i class="bi bi-box-arrow-right"></i><span>Logout</span></button>
+                </form>
+            {% else %}
+                <a class="sidebar-brand" href="{% url 'accounts:login' %}" aria-label="Twevo login">
+                    <img src="{% static 'images/twevo_logo.svg' %}" alt="Twevo">
+                </a>
+                <nav class="sidebar-nav">
+                    <a href="{% url 'accounts:login' %}"><i class="bi bi-box-arrow-in-right"></i><span>Login</span></a>
+                    <a href="{% url 'accounts:register' %}"><i class="bi bi-person-plus"></i><span>Register</span></a>
+                </nav>
+            {% endif %}
+        </aside>
+
+        <main class="center-feed">
+            {% block content %}{% endblock %}
+        </main>
+
+        <aside class="right-sidebar" aria-label="Discover">
+            <form class="sidebar-search" method="get" action="{% url 'tweets:feed' %}" role="search">
+                <i class="bi bi-search"></i>
+                <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Search Twevo" aria-label="Search">
+            </form>
+            <section class="discover-card">
+                <h2>Trending hashtags</h2>
+                <div id="trending-hashtags" class="trending-list">
+                    <span class="text-muted">Explore posts to see trends</span>
+                </div>
+            </section>
+            <section class="discover-card">
+                <h2>Who to follow</h2>
+                <p class="discover-placeholder">Follow suggestions will appear here.</p>
+            </section>
+        </aside>
+    </div>
+
+    {% if request.user.is_authenticated %}
+        <nav class="bottom-nav" aria-label="Mobile navigation">
+            <a href="{% url 'tweets:feed' %}" aria-label="Home"><i class="bi bi-house-door-fill"></i></a>
+            <a href="{% url 'accounts:profile' username=request.user.username %}" aria-label="Profile"><i class="bi bi-person"></i></a>
+            <button class="theme-toggle" type="button" aria-label="Toggle dark mode"><i class="bi bi-moon-stars"></i></button>
+        </nav>
+        <a class="floating-compose" href="{% url 'tweets:tweet_create' %}" aria-label="Create post">
+            <i class="bi bi-plus-lg"></i>
+        </a>
+    {% endif %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'js/main.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

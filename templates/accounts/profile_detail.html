@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}@{{ profile_user.username }} | Twevo{% endblock %}
+{% block content %}
+<div class="profile-card">
+    <div class="profile-banner" aria-hidden="true"></div>
+    <div class="profile-body">
+        {% if profile_user.profile.avatar and profile_user.profile.avatar.name != "avatars/default.png" %}
+            <img src="{{ profile_user.profile.avatar.url }}" alt="{{ profile_user.username }} avatar" class="profile-avatar">
+        {% else %}
+            <img src="{% static 'images/twevo_icon.svg' %}" alt="{{ profile_user.username }} avatar" class="profile-avatar">
+        {% endif %}
+        <div class="profile-actions">
+            {% if request.user.is_authenticated and request.user == profile_user %}
+                <a class="btn btn-outline-primary" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+            {% elif request.user.is_authenticated %}
+                <button type="button"
+                        class="btn {% if is_following %}btn-outline-primary{% else %}btn-primary{% endif %} follow-button"
+                        data-url="{% url 'tweets:follow_toggle' username=profile_user.username %}"
+                        data-following="{{ is_following|yesno:'true,false' }}">
+                    {% if is_following %}Following{% else %}Follow{% endif %}
+                </button>
+            {% endif %}
+        </div>
+        <h1 class="h3 mt-2">{{ profile_user.get_full_name|default:profile_user.username }}</h1>
+        <p class="text-muted">@{{ profile_user.username }}</p>
+        <p>{{ profile_user.profile.bio|default:"No bio yet." }}</p>
+        <div class="profile-counts mb-3">
+            <span><strong>{{ follower_count }}</strong> Followers</span>
+            <span><strong>{{ following_count }}</strong> Following</span>
+        </div>
+    </div>
+</div>
+<h2 class="h4 mt-4">Posts</h2>
+{% for tweet in tweets %}
+    {% include "partials/tweet_card.html" %}
+{% empty %}
+    <div class="empty-state"><i class="bi bi-chat-square-text"></i><p>No posts yet. Share your first thought.</p></div>
+{% endfor %}
+{% endblock %}

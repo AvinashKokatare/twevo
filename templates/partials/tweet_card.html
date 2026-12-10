@@ -1,0 +1,53 @@
+{% load static tweet_extras %}
+<article class="tweet-card">
+    <div class="card-body">
+        <div class="d-flex">
+            {% if tweet.user.profile.avatar and tweet.user.profile.avatar.name != "avatars/default.png" %}
+                <img src="{{ tweet.user.profile.avatar.url }}" alt="{{ tweet.user.username }}" class="rounded-circle me-2" width="48" height="48">
+            {% else %}
+                <img src="{% static 'images/twevo_icon.svg' %}" alt="{{ tweet.user.username }}" class="rounded-circle me-2" width="48" height="48">
+            {% endif %}
+            <div class="flex-grow-1">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <strong>{{ tweet.user.get_full_name|default:tweet.user.username }}</strong>
+                        <a class="text-muted text-decoration-none" href="{% url 'accounts:profile' username=tweet.user.username %}">@{{ tweet.user.username }}</a>
+                        <span class="text-muted">· {{ tweet.created_at|timesince }} ago</span>
+                    </div>
+                    {% if request.user == tweet.user %}
+                        <div class="dropdown tweet-menu">
+                            <button class="btn btn-sm icon-button" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Post actions">
+                                <i class="bi bi-three-dots"></i>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{% url 'tweets:tweet_edit' pk=tweet.pk %}">Edit</a></li>
+                                <li><a class="dropdown-item text-danger" href="{% url 'tweets:tweet_delete' pk=tweet.pk %}">Delete</a></li>
+                            </ul>
+                        </div>
+                    {% endif %}
+                </div>
+                <p class="tweet-text mt-2 mb-2">{{ tweet.text|linkify_hashtags }}</p>
+                {% if tweet.image %}
+                    <a href="{% url 'tweets:tweet_detail' pk=tweet.pk %}">
+                        <img src="{{ tweet.image.url }}" alt="Post image" class="img-fluid rounded mb-2">
+                    </a>
+                {% endif %}
+                <div class="tweet-actions">
+                    <a href="{% url 'tweets:tweet_detail' pk=tweet.pk %}" aria-label="View comments">
+                        <i class="bi bi-chat"></i><span>{{ tweet.comment_count|default:0 }}</span>
+                    </a>
+                    <button type="button"
+                            class="tweet-action-button like-button{% if tweet.liked_by_user %} liked{% endif %}"
+                            data-url="{% url 'tweets:like_toggle' pk=tweet.pk %}"
+                            aria-label="Like post">
+                        <i class="bi {% if tweet.liked_by_user %}bi-heart-fill{% else %}bi-heart{% endif %}"></i>
+                        <span class="like-count">{{ tweet.like_count|default:0 }}</span>
+                    </button>
+                    <button type="button" class="share-button" data-share-url="{% url 'tweets:tweet_detail' pk=tweet.pk %}" aria-label="Copy post link">
+                        <i class="bi bi-link-45deg"></i><span>Share</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</article>

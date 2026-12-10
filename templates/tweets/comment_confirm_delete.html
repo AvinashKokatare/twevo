@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Delete comment | Twevo{% endblock %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <h1 class="h4">Delete this comment?</h1>
+        <p>{{ object.text }}</p>
+        <form method="post">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Delete</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

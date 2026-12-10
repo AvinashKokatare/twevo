@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{% if query %}Search: {{ query }}{% else %}Home{% endif %} | Twevo{% endblock %}
+{% block content %}
+<header class="feed-header">
+    <h1>{% if query %}Search results{% else %}Home{% endif %}</h1>
+    <a class="btn btn-primary compose-header-button" href="{% url 'tweets:tweet_create' %}">
+        <i class="bi bi-plus-lg"></i> Post
+    </a>
+</header>
+{% if request.user.is_authenticated %}
+<div class="pill-compose">
+    {% if request.user.profile.avatar and request.user.profile.avatar.name != "avatars/default.png" %}
+        <img src="{{ request.user.profile.avatar.url }}" alt="{{ request.user.username }} avatar">
+    {% else %}
+        <img src="{% static 'images/twevo_icon.svg' %}" alt="{{ request.user.username }} avatar">
+    {% endif %}
+    <a href="{% url 'tweets:tweet_create' %}">Share your thoughts...</a>
+</div>
+{% endif %}
+<nav class="feed-tabs" aria-label="Feed selection">
+    <a class="{% if active_tab != 'following' %}active{% endif %}" href="{% url 'tweets:feed' %}{% if query %}?q={{ query|urlencode }}{% endif %}">For you</a>
+    <a class="{% if active_tab == 'following' %}active{% endif %}" href="{% url 'tweets:feed' %}?tab=following{% if query %}&q={{ query|urlencode }}{% endif %}">Following</a>
+</nav>
+<form method="get" class="feed-search mb-3" role="search">
+    <div class="input-group">
+        <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search posts or usernames" aria-label="Search">
+        <button class="btn btn-outline-secondary" type="submit">Search</button>
+    </div>
+</form>
+{% for tweet in tweets %}
+    {% include "partials/tweet_card.html" %}
+{% empty %}
+    <div class="empty-state">
+        <i class="bi bi-search"></i>
+        {% if query %}<p>No posts matched "{{ query }}".</p><a class="btn btn-primary" href="{% url 'tweets:feed' %}">Browse posts</a>{% else %}<p>No posts yet. Share your first thought.</p><a class="btn btn-accent" href="{% url 'tweets:tweet_create' %}">Create a post</a>{% endif %}
+    </div>
+{% endfor %}
+{% include "partials/pagination.html" %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Post | Twevo{% endblock %}
+{% block content %}
+{% include "partials/tweet_card.html" with tweet=tweet %}
+<section class="comment-section">
+    <h2 class="h5">Replies</h2>
+    <form method="post" class="mb-3">
+        {% csrf_token %}
+        {{ comment_form.as_p }}
+        <button class="btn btn-primary" type="submit">Reply</button>
+    </form>
+    {% for comment in tweet.comments.all %}
+        <article class="comment-card">
+            <div>
+                <strong>{{ comment.user.username }}</strong>
+                <span class="text-muted">{{ comment.created_at|timesince }} ago</span>
+                <p class="mb-1">{{ comment.text }}</p>
+            </div>
+            {% if request.user == comment.user %}
+                <form method="post" action="{% url 'tweets:comment_delete' pk=comment.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-link text-danger" type="submit">Delete</button>
+                </form>
+            {% endif %}
+        </article>
+    {% empty %}
+        <p class="text-muted">No replies yet.</p>
+    {% endfor %}
+</section>
+{% endblock %}

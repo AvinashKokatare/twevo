@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Register | Twevo{% endblock %}
+{% block content %}
+<div class="auth-page">
+    <div class="auth-card">
+        <a class="auth-brand" href="/" aria-label="Twevo home">
+            <img src="{% static 'images/twevo_logo.svg' %}" alt="Twevo">
+        </a>
+        <p class="text-center text-secondary mb-4">Your Thoughts. Your Voice. Your Space.</p>
+        <h1 class="h3 mb-3">Join Twevo</h1>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button class="btn btn-primary" type="submit">Register</button>
+        </form>
+        <p class="mt-3">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+    </div>
+</div>
+{% endblock %}
