@@ -2,33 +2,39 @@
 
 **Your Thoughts. Your Voice. Your Space.**
 
-Twevo is a modern, minimal microblogging and social media platform built with Django.
+Twevo is a Django social app for sharing short posts, discovering other people, and joining conversations. Create a profile, follow accounts, and browse a personalized or following-only feed.
 
 ## Screenshots
 
-- Feed: add `screenshots/twevo_feed.png`
-- Profile: add `screenshots/twevo_profile.png`
-- Post detail: add `screenshots/twevo_post_detail.png`
+Add screenshots to `docs/screenshots/` to replace these placeholders:
+
+![Twevo home feed](docs/screenshots/home-feed.png)
+
+![Twevo profile](docs/screenshots/profile.png)
+
+![Twevo post detail](docs/screenshots/post-detail.png)
 
 ## Features
 
-- User registration, login, logout, and public profiles
-- Avatar and bio profile editing
-- Post creation, editing, deletion, images, search, and pagination
-- Likes, comments, and follow/unfollow
-- "For you" and "Following" feeds
-- Clickable hashtags
-- Responsive Bootstrap 5 interface with light/dark mode
+- Register, sign in, and sign out; view public user profiles.
+- Add a profile bio and upload an avatar (JPEG, PNG, or WebP, up to 2 MB).
+- Create, edit, and delete your own posts. Posts support up to 280 characters and an optional JPEG, PNG, or WebP image (up to 5 MB).
+- Browse the For you and Following feeds; feeds are paginated with 10 posts per page.
+- Search posts by text, username, or hashtag; hashtags in posts link to matching search results.
+- Like and unlike posts, comment on posts, and delete your own comments.
+- Follow and unfollow other accounts.
+- Copy a post link using its Share action.
+- See popular hashtags from the posts currently displayed.
+- Use the responsive interface with light and dark themes.
 
 ## Tech stack
 
-- Python 3.12
-- Django 5.2
-- SQLite in development and PostgreSQL-ready configuration
-- Bootstrap 5 and Bootstrap Icons
-- Pillow
-- python-decouple
-- pytest-django
+- Python 3.12 and Django 5.2
+- MySQL with `utf8mb4` when configured with `DATABASE_URL`; SQLite is the fallback when it is unset.
+- Bootstrap 5, Bootstrap Icons, and Inter
+- Pillow for image uploads
+- `python-decouple` and `dj-database-url` for configuration
+- Django's test runner and `pytest-django`
 
 ## Project structure
 
@@ -36,9 +42,23 @@ Twevo is a modern, minimal microblogging and social media platform built with Dj
 Twevo/
 ├── manage.py
 ├── requirements.txt
-├── README.md
-├── .gitignore
 ├── .env.example
+├── README.md
+├── apps/
+│   ├── accounts/
+│   │   ├── migrations/
+│   │   ├── models.py
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   └── tests.py
+│   └── tweets/
+│       ├── migrations/
+│       ├── management/commands/seed_demo.py
+│       ├── templatetags/tweet_extras.py
+│       ├── models.py
+│       ├── views.py
+│       ├── urls.py
+│       └── tests.py
 ├── config/
 │   ├── settings/
 │   │   ├── base.py
@@ -47,76 +67,103 @@ Twevo/
 │   ├── urls.py
 │   ├── asgi.py
 │   └── wsgi.py
-├── apps/
-│   ├── accounts/
-│   └── tweets/
 ├── templates/
+│   ├── accounts/
+│   ├── partials/
+│   └── tweets/
 ├── static/
-└── media/
+│   ├── css/
+│   ├── images/
+│   └── js/
+├── media/
+└── docs/
+    └── screenshots/
 ```
 
-## Setup
+## Local setup
 
-1. Clone the repository and enter the project root.
-2. Create a virtual environment with Python 3.12:
+The commands below use PowerShell on Windows. Replace `<repository-url>` with the repository's clone URL.
+
+1. Clone the repository and enter the project directory:
+
+   ```powershell
+   git clone <repository-url> twevo
+   cd twevo
+   ```
+
+2. Create and activate a Python 3.12 virtual environment:
+
    ```powershell
    py -3.12 -m venv .venv
+   .\.venv\Scripts\Activate.ps1
    ```
-3. Install dependencies:
+
+3. Install the project and database dependencies:
+
    ```powershell
-   .venv\Scripts\python.exe -m pip install -r requirements.txt
+   python -m pip install -r requirements.txt dj-database-url mysqlclient
    ```
-4. Copy `.env.example` to `.env`, then set `SECRET_KEY`, `DEBUG`, and `ALLOWED_HOSTS`.
-5. Apply migrations:
+
+4. Create a MySQL database and user. Run these statements in your MySQL client, replacing the example password with a secure one:
+
+   ```sql
+   CREATE DATABASE twevo CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   CREATE USER 'twevo_user'@'localhost' IDENTIFIED BY 'change-this-password';
+   GRANT ALL PRIVILEGES ON twevo.* TO 'twevo_user'@'localhost';
+   ```
+
+5. Copy the example environment file and configure it:
+
    ```powershell
-   .venv\Scripts\python.exe manage.py migrate
+   Copy-Item .env.example .env
    ```
-6. Create an administrator account:
+
+   In `.env`, set `DATABASE_URL` to your MySQL connection:
+
+   ```text
+   DATABASE_URL=mysql://twevo_user:change-this-password@127.0.0.1:3306/twevo?charset=utf8mb4
+   ```
+
+   Set `SECRET_KEY` to a private random value. To use the SQLite fallback instead, leave `DATABASE_URL` empty.
+
+6. Apply database migrations:
+
    ```powershell
-   .venv\Scripts\python.exe manage.py createsuperuser
+   python manage.py migrate
    ```
-7. Seed optional demo content:
+
+7. Create an administrator account:
+
    ```powershell
-   .venv\Scripts\python.exe manage.py seed_demo
+   python manage.py createsuperuser
    ```
+
 8. Start the development server:
+
    ```powershell
-   .venv\Scripts\python.exe manage.py runserver
+   python manage.py runserver
    ```
 
-The app is available at `http://127.0.0.1:8000/`.
+   Open `http://127.0.0.1:8000/` in your browser.
 
-## Brand colours
+## Run tests
 
-Twevo uses an indigo and electric-blue identity with teal and orange accents:
-
-- Primary: `#635BFF`
-- Primary hover: `#5145E5`
-- Secondary: `#14B8A6`
-- Accent: `#F97316`
-- Light background: `#F8FAFC`
-- Dark background: `#0B1020`
-
-## PostgreSQL
-
-Set `DATABASE_URL` to a PostgreSQL URL in `.env`, for example:
-
-```text
-DATABASE_URL=postgres://user:password@localhost:5432/tweet_app
-```
-
-Install the project PostgreSQL driver before deploying: `pip install psycopg[binary]`.
-
-## Tests
-
-Run the Django test suite:
+Run the complete Django test suite:
 
 ```powershell
-.venv\Scripts\python.exe manage.py test
+python manage.py test
 ```
 
-Run a single app suite:
+Or run the account and post app tests:
 
 ```powershell
-.venv\Scripts\python.exe manage.py test apps.accounts apps.tweets
+python manage.py test apps.accounts apps.tweets
 ```
+
+## Testing multiple accounts
+
+Each browser profile has its own login session. To test multiple accounts at once, sign in to a different account in a separate browser or an incognito/private window.
+
+## Roadmap
+
+- REST API
