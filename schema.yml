@@ -1,0 +1,915 @@
+openapi: 3.0.3
+info:
+  title: Twevo REST API
+  version: 1.0.0
+  description: REST API for Twevo accounts, profiles, posts, comments, likes, and
+    follows.
+paths:
+  /api/v1/auth/login/:
+    post:
+      operationId: v1_auth_login_create
+      description: Authenticate with username and password and return a token.
+      summary: Obtain a token
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Login'
+            examples:
+              LoginExample:
+                value:
+                  username: alice
+                  password: StrongPass!123
+                summary: Login example
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Login'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Login'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          description: Authentication token.
+        '401':
+          description: Invalid credentials.
+  /api/v1/auth/logout/:
+    post:
+      operationId: v1_auth_logout_create
+      description: Delete the token belonging to the authenticated user.
+      summary: Log out
+      tags:
+      - Authentication
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: Token deleted.
+  /api/v1/auth/me/:
+    get:
+      operationId: v1_auth_me_retrieve
+      description: Return request.user and profile information.
+      summary: Get current user
+      tags:
+      - Authentication
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/v1/auth/register/:
+    post:
+      operationId: v1_auth_register_create
+      description: Create a user with Django password validation and return a token.
+      summary: Register an account
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registration'
+            examples:
+              RegistrationExample:
+                value:
+                  username: alice
+                  email: alice@example.com
+                  password: StrongPass!123
+                summary: Registration example
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Registration'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Registration'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '201':
+          description: Account and token created.
+        '400':
+          description: Validation error.
+  /api/v1/comments/{id}/:
+    get:
+      operationId: v1_comments_retrieve
+      description: Delete a comment only when request.user owns it.
+      summary: Delete a comment
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Comments
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+    delete:
+      operationId: v1_comments_destroy
+      description: Delete a comment only when request.user owns it.
+      summary: Delete a comment
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Comments
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/tweets/:
+    get:
+      operationId: v1_tweets_list
+      description: List paginated tweets with optional author, text, hashtag, and
+        following filters, or create a tweet.
+      summary: List or create tweets
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - Tweets
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedTweetList'
+          description: ''
+    post:
+      operationId: v1_tweets_create
+      description: List paginated tweets with optional author, text, hashtag, and
+        following filters, or create a tweet.
+      summary: List or create tweets
+      tags:
+      - Tweets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tweet'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Tweet'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Tweet'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tweet'
+          description: ''
+  /api/v1/tweets/{id}/:
+    get:
+      operationId: v1_tweets_retrieve
+      description: Read a tweet publicly; update or delete only when you own it.
+      summary: Retrieve, update, or delete a tweet
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Tweets
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tweet'
+          description: ''
+    put:
+      operationId: v1_tweets_update
+      description: Read a tweet publicly; update or delete only when you own it.
+      summary: Retrieve, update, or delete a tweet
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Tweets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Tweet'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Tweet'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Tweet'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tweet'
+          description: ''
+    patch:
+      operationId: v1_tweets_partial_update
+      description: Read a tweet publicly; update or delete only when you own it.
+      summary: Retrieve, update, or delete a tweet
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Tweets
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedTweet'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedTweet'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedTweet'
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tweet'
+          description: ''
+    delete:
+      operationId: v1_tweets_destroy
+      description: Read a tweet publicly; update or delete only when you own it.
+      summary: Retrieve, update, or delete a tweet
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Tweets
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/tweets/{id}/comments/:
+    get:
+      operationId: v1_tweets_comments_list
+      description: List comments for a tweet or create a comment as request.user.
+      summary: List or create tweet comments
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - Comments
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedCommentList'
+          description: ''
+    post:
+      operationId: v1_tweets_comments_create
+      description: List comments for a tweet or create a comment as request.user.
+      summary: List or create tweet comments
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Comments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Comment'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/Comment'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Comment'
+        required: true
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+          description: ''
+  /api/v1/tweets/{id}/like/:
+    post:
+      operationId: v1_tweets_like_create
+      description: Create or remove request.user's like and return the updated count.
+      summary: Toggle a tweet like
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - Likes
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: Updated liked state and like count.
+        '401':
+          description: Authentication required.
+  /api/v1/users/:
+    get:
+      operationId: v1_users_list
+      description: List paginated public profiles, optionally filtered by username
+        search.
+      summary: List public profiles
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      tags:
+      - Users
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicProfileList'
+          description: ''
+  /api/v1/users/{username}/:
+    get:
+      operationId: v1_users_retrieve
+      description: Retrieve public profile fields and social counts by username.
+      summary: Get a public profile
+      parameters:
+      - in: path
+        name: username
+        schema:
+          type: string
+        required: true
+      tags:
+      - Users
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicProfile'
+          description: ''
+  /api/v1/users/{username}/follow/:
+    post:
+      operationId: v1_users_follow_create
+      description: Follow or unfollow a user; users cannot follow themselves.
+      summary: Toggle follow
+      parameters:
+      - in: path
+        name: username
+        schema:
+          type: string
+        required: true
+      tags:
+      - Follows
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          description: Updated following state and follower count.
+        '400':
+          description: A user cannot follow themselves.
+  /api/v1/users/{username}/followers/:
+    get:
+      operationId: v1_users_followers_list
+      description: Return a paginated list of users following the named profile.
+      summary: List followers
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: username
+        schema:
+          type: string
+        required: true
+      tags:
+      - Follows
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicProfileList'
+          description: ''
+  /api/v1/users/{username}/following/:
+    get:
+      operationId: v1_users_following_list
+      description: Return a paginated list of users followed by the named profile.
+      summary: List following
+      parameters:
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: username
+        schema:
+          type: string
+        required: true
+      tags:
+      - Follows
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPublicProfileList'
+          description: ''
+  /api/v1/users/me/:
+    patch:
+      operationId: v1_users_me_partial_update
+      description: Update only the authenticated user's bio and avatar.
+      summary: Update my profile
+      tags:
+      - Users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdate'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdate'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdate'
+      security:
+      - tokenAuth: []
+      - cookieAuth: []
+      - tokenAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileUpdate'
+          description: ''
+components:
+  schemas:
+    Comment:
+      type: object
+      description: Serialize a tweet comment and its public author.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author:
+          type: string
+          description: Return the comment author's username.
+          readOnly: true
+        text:
+          type: string
+          maxLength: 280
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - author
+      - created_at
+      - id
+      - text
+    Login:
+      type: object
+      description: Validate username and password for token login.
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - password
+      - username
+    PaginatedCommentList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Comment'
+    PaginatedPublicProfileList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicProfile'
+    PaginatedTweetList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tweet'
+    PatchedProfileUpdate:
+      type: object
+      description: Allow an owner to update only bio and avatar.
+      properties:
+        bio:
+          type: string
+          maxLength: 160
+        avatar:
+          type: string
+          format: uri
+          nullable: true
+    PatchedTweet:
+      type: object
+      description: Serialize tweet content, author, and social counts.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author:
+          allOf:
+          - $ref: '#/components/schemas/TweetAuthor'
+          readOnly: true
+        text:
+          type: string
+          maxLength: 280
+        image:
+          type: string
+          format: uri
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        like_count:
+          type: integer
+          readOnly: true
+        comment_count:
+          type: integer
+          readOnly: true
+        liked_by_me:
+          type: boolean
+          readOnly: true
+    Profile:
+      type: object
+      description: Serialize the public profile fields shown by account endpoints.
+      properties:
+        bio:
+          type: string
+          maxLength: 160
+        avatar:
+          type: string
+          format: uri
+          nullable: true
+          readOnly: true
+      required:
+      - avatar
+    ProfileUpdate:
+      type: object
+      description: Allow an owner to update only bio and avatar.
+      properties:
+        bio:
+          type: string
+          maxLength: 160
+        avatar:
+          type: string
+          format: uri
+          nullable: true
+    PublicProfile:
+      type: object
+      description: Serialize a public user profile without private account fields.
+      properties:
+        username:
+          type: string
+          readOnly: true
+        bio:
+          type: string
+          readOnly: true
+        avatar:
+          type: string
+          nullable: true
+          description: Return an absolute avatar URL when one is available.
+          readOnly: true
+        follower_count:
+          type: integer
+          readOnly: true
+        following_count:
+          type: integer
+          readOnly: true
+        post_count:
+          type: integer
+          readOnly: true
+        is_following:
+          type: boolean
+          readOnly: true
+      required:
+      - avatar
+      - bio
+      - follower_count
+      - following_count
+      - is_following
+      - post_count
+      - username
+    Registration:
+      type: object
+      description: Validate and create an account with Django password rules.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          oneOf:
+          - type: string
+            format: email
+          - type: string
+            maxLength: 0
+        password:
+          type: string
+          writeOnly: true
+      required:
+      - id
+      - password
+      - username
+    Tweet:
+      type: object
+      description: Serialize tweet content, author, and social counts.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        author:
+          allOf:
+          - $ref: '#/components/schemas/TweetAuthor'
+          readOnly: true
+        text:
+          type: string
+          maxLength: 280
+        image:
+          type: string
+          format: uri
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        like_count:
+          type: integer
+          readOnly: true
+        comment_count:
+          type: integer
+          readOnly: true
+        liked_by_me:
+          type: boolean
+          readOnly: true
+      required:
+      - author
+      - comment_count
+      - created_at
+      - id
+      - like_count
+      - liked_by_me
+      - text
+    TweetAuthor:
+      type: object
+      description: Serialize the public fields needed for a tweet author.
+      properties:
+        username:
+          type: string
+          readOnly: true
+        avatar:
+          type: string
+          nullable: true
+          description: Return an absolute profile avatar URL when available.
+          readOnly: true
+      required:
+      - avatar
+      - username
+    User:
+      type: object
+      description: Serialize a user and their profile for API responses.
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          title: Email address
+          oneOf:
+          - type: string
+            format: email
+            maxLength: 254
+          - type: string
+            maxLength: 0
+        profile:
+          allOf:
+          - $ref: '#/components/schemas/Profile'
+          readOnly: true
+      required:
+      - id
+      - profile
+      - username
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid
+    tokenAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: 'Token authentication. Use: Token <key>'
+tags:
+- name: Authentication
+  description: Registration and token authentication.
+- name: Users
+  description: Public profiles and profile updates.
+- name: Tweets
+  description: Tweet creation, retrieval, editing, and deletion.
+- name: Comments
+  description: Tweet comments and comment ownership.
+- name: Likes
+  description: Tweet like toggling.
+- name: Follows
+  description: Following relationships and follow lists.

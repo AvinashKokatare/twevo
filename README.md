@@ -166,4 +166,69 @@ Each browser profile has its own login session. To test multiple accounts at onc
 
 ## Roadmap
 
-- REST API
+- REST API - Complete
+
+## REST API
+
+The versioned REST API is available at `http://127.0.0.1:8000/api/v1/`.
+
+Interactive API documentation is available at:
+
+- Swagger UI: `http://127.0.0.1:8000/api/docs/`
+- ReDoc: `http://127.0.0.1:8000/api/redoc/`
+- OpenAPI schema: `http://127.0.0.1:8000/api/schema/`
+
+### Get a token
+
+Register and receive a token:
+
+```powershell
+curl -X POST http://127.0.0.1:8000/api/v1/auth/register/ `
+  -H "Content-Type: application/json" `
+  -d '{\"username\":\"alice\",\"email\":\"alice@example.com\",\"password\":\"StrongPass!123\"}'
+```
+
+Or log in:
+
+```powershell
+curl -X POST http://127.0.0.1:8000/api/v1/auth/login/ `
+  -H "Content-Type: application/json" `
+  -d '{\"username\":\"alice\",\"password\":\"StrongPass!123\"}'
+```
+
+Send the returned token in protected requests:
+
+```powershell
+curl http://127.0.0.1:8000/api/v1/auth/me/ `
+  -H "Authorization: Token <key>"
+```
+
+In Swagger UI, click **Authorize**, enter `Token <key>`, and send requests.
+
+### Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/auth/register/` | Register and receive a token |
+| POST | `/api/v1/auth/login/` | Log in and receive a token |
+| POST | `/api/v1/auth/logout/` | Delete the current token |
+| GET | `/api/v1/auth/me/` | Get the current user |
+| GET | `/api/v1/users/` | Search and list public profiles |
+| GET | `/api/v1/users/<username>/` | Get a public profile |
+| PATCH | `/api/v1/users/me/` | Update the current user's bio/avatar |
+| POST | `/api/v1/users/<username>/follow/` | Toggle following |
+| GET | `/api/v1/users/<username>/followers/` | List followers |
+| GET | `/api/v1/users/<username>/following/` | List following |
+| GET/POST | `/api/v1/tweets/` | List or create tweets |
+| GET/PATCH/PUT/DELETE | `/api/v1/tweets/<id>/` | Retrieve or manage an owned tweet |
+| GET/POST | `/api/v1/tweets/<id>/comments/` | List or create comments |
+| DELETE | `/api/v1/comments/<id>/` | Delete an owned comment |
+| POST | `/api/v1/tweets/<id>/like/` | Toggle a like |
+
+Tweet filters include `author=<username>`, `search=<text>`, `hashtag=<tag>`, and `feed=following`. List endpoints are paginated with 10 items per page.
+
+### Run API tests
+
+```powershell
+.\\.venv\Scripts\python.exe -m pytest -q
+```
